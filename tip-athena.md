@@ -1183,11 +1183,17 @@ The Execution Permit is issued on a per-transaction basis and based on conflict 
 
 The Execution Permit is the official document and dedicated roadmap of that transaction, in which the Network Protocol's decisions — based on conflict management policies and required difficulty, including designated components, validation path, addressing, and other necessary parameters — are recorded. This permit will be the basis for executing all subsequent phases of the transaction lifecycle in the network, and all designated components are required to act strictly in accordance with it.
 
-### Phase 9: Transaction Execution
+### Phase 9: Network Protocol — Storing the Encrypted Copy of the Execution Permit in the Provisional State
 
-After successful completion of initial validation and submission of the transaction to the execution engine designated in the Execution Permit, the execution engine executes the transaction in accordance with the Network Protocol's rules and instructions. All state transitions, smart contract executions, and other native network logic are performed at this stage.
+After receiving the required information in the form of a transaction submission request from the wallet — and after monitoring the real-time load and receiving the required and supplementary information from network components — the Network Protocol, by identifying and determining the policies related to the transaction's state (independent state, shared state or root, or a transaction whose outcome depends on the outcome of an executing transaction) and based on conflict prevention policies and the required difficulty level, evaluates the current operational state and, by creating a parallel software validation lane including the validation roadmap, addressing, routing, and directing the transaction to the designated components (and not the entire hardware capacity of the network), issues the respective Execution Permit in two versions.
 
-Throughout this process, no component of the network is permitted to choose a new path or execution engine; all stages must be performed exactly in accordance with the instructions recorded in the Execution Permit.
+Then, the Network Protocol encrypts one copy of the Execution Permit with a per-permit encryption key and stores the encrypted copy in the Provisional State.
+
+Retaining the encrypted copy of the Execution Permit in the Provisional State enables the network to possess a controlled and protected reference for the Execution Permit.
+
+In the validation stages, the designated network and execution components can, if necessary, use the corresponding encryption key for that permit to decrypt the Execution Permit copy stored in the Provisional State and verify the authenticity and full conformity of the Execution Permit accompanying the transaction against the copy recorded in the Provisional State.
+
+The encrypted copy of the Execution Permit, without its corresponding key, is stored in the Provisional State and maintained in this location until the completion of the transaction lifecycle.
 
 ### Phase 10: Monitoring the Expected Behavior or Outcome, Before Ledger Registration
 
