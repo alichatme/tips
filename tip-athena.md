@@ -1201,18 +1201,17 @@ Retaining the encrypted copy of the Execution Permit in the Provisional State is
 - Prevention of early disclosure and exploitation of information recorded in the Execution Permit: Until the transaction along with the permit and the per-permit encryption key reaches the authorized components, the content stored in the Provisional State is not decryptable or exploitable by other components or unauthorized observers (such as path exploitation or observation-based pre-execution attacks).
 - Enabling documented review of Execution Permit instructions and comparison with completed steps: In the event of a conflict, error, or exceptional condition during the validation or execution stages, the copy stored in the Provisional State enables a documented review of the instructions issued in the Execution Permit and their comparison with the completed steps.
 
-### Phase 10: Monitoring the Expected Behavior or Outcome, Before Ledger Registration
+### Phase 10: Network Protocol — Sending the Unencrypted Copy of the Execution Permit and its Per-Permit Encryption Key to the Wallet
 
-After completion of transaction execution in the execution engine and before the final result is registered in the ledger, the Network Protocol compares the execution result with the "expected behavior or outcome" recorded in the Execution Permit.
+After issuing the Execution Permit in two versions, the Network Protocol encrypts one copy of the Execution Permit using a per-permit encryption key and stores it in the Provisional State; then, it sends the same per-permit encryption key — with which the copy stored in the Provisional State was encrypted — along with the unencrypted copy of the Execution Permit, to the wallet requesting the transaction submission to the network.
 
-If the result matches the expected behavior or outcome, the transaction is sent to complete the consensus process and be finally registered in the ledger.
+Sending the unencrypted copy of the Execution Permit along with its per-permit encryption key enables the wallet to become aware, before any subsequent action, of the validation roadmap of the requested transaction — including the relevant components, routing, and policies determined by the Network Protocol.
 
-If it does not match, the Network Protocol:
+Access to the content of the received Execution Permit enables the wallet to know exactly:
 
-- First verifies the transaction's Execution Permit and reviews the validation stages that have been completed.
-- Then prepares and maintains an analytical report containing the result of the Execution Permit verification, the completed validation stages, information about the identified discrepancy, and the actions taken to manage or resolve it, with the aim of preventing the recurrence of similar conflicts.
-
-Decision-making regarding how to manage the discrepancy — including continuing the process, rejecting the transaction, re-validation, or any other decision — rests exclusively with the Network Protocol.
+- To which designated components in the Execution Permit the transaction must be sent (and not to a public queue or all network components)
+- With which permitted signature algorithm the transaction must be prepared — as within the proposal framework, the network can determine the permitted signature algorithm in the permit according to the required difficulty level and operational conditions. The wallet, based on that (and by generating a compatible key through the child key generation mechanism, according to the hierarchical deterministic derivation model — including the TRC-102 standard and the OTAK-NES model), completes the ready-to-send transaction with the permitted algorithm;
+- To become aware of the conditions, path, and validity constraints of the permit — in such a way that in subsequent phases, the creation of transactions outside the path, lacking a permit, or outside the time window determined by the Network Protocol is prevented.
 
 ### Phase 11: Conflict Management
 
