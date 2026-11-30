@@ -1227,13 +1227,30 @@ The wallet has also prepared the transaction based on the permitted signature al
 
 Now in this phase, after all prerequisites for managed admission are provided, the wallet displays the signature window to the user. The user, upon viewing the information summary and final confirmation, signs the transaction.
 
-### Phase 12: Consensus and Finality
+### Phase 12: Wallet — Directly Sending the Signed Transaction Along with the Execution Permit and its Per-Permit Encryption Key to the Initial Validation Nodes Designated in the Execution Permit
 
-The AVP-DS capability is not designed to change or replace the network's fundamental mechanisms, including consensus layers, protocol policies, or core validation rules.
+In this phase, after the user signs the transaction, the wallet sends the signed transaction, along with the unencrypted copy of the Execution Permit and the per-permit encryption key, directly to the initial validation nodes designated in the Execution Permit — not to a public queue, not to all validation nodes in the network, and not through any public waiting layer.
 
-Through the separation of the Decision Layer from the Execution Layer, this capability enables the dynamic use of new capacities, increases validation capacity through parallel paths, manages the transaction from the request stage in the wallet to registration in the ledger, and prevents conflicts before the transaction enters the network.
+Mempool Transformation: From Shared Public Memory to a Local Buffer Dedicated to the Node
 
-Throughout all these stages, the Network Protocol remains the exclusive decision-making authority, and the components relevant to each transaction follow the instructions issued in the Execution Permit. Therefore, supporting networks can utilize their resources and capacities in a coordinated, dynamic, intelligent, and scalable manner, without requiring changes to the fundamental mechanisms, consensus, or core rules of the network.
+- In conventional networks, when a transaction is sent from the wallet to the network, upon entering the mempool memory, it is passed around among nodes and propagated across the entire network. Consequently, transactions are distributed in the memory of all network nodes and are observable; in technical literature, this entire distributed layer is referred to as the "public waiting layer" (public mempool).
+- With network support of the AVP-DS capability, this procedure changes fundamentally:
+  - From a hardware perspective, local memory space (mempool) still exists in each node; however, this space is no longer public and observable to all network components; rather, it is a private memory with restricted access dedicated to that specific node.
+  - After the transaction enters this memory, it is not passed around among network nodes; because the transaction, along with the Execution Permit and the per-permit encryption key, is sent directly from the wallet to the initial validation nodes designated in the Execution Permit, and not to all initial validation nodes in the network.
+
+As a result, with network support of the AVP-DS capability, the public transaction waiting layer — which was previously a structural component and a public, accessible memory for all network nodes — is transformed into a local and dedicated buffer specific to each node.
+
+Security Implications
+
+Transforming the public transaction waiting layer into a local and dedicated buffer specific to each node has important security implications. In conventional blockchain systems, the public mempool acts as a propagation layer where signed transactions remain publicly accessible prior to execution and are exposed to attacks such as Front-Running, transaction copying or replay, and Denial of Service (DoS) attacks.
+
+With network support of the AVP-DS capability, the conditions required for such attacks are eliminated; because signed transactions are never placed in a waiting layer with public accessibility:
+
+- There is no public transaction pool to observe;
+- No global transaction queue is available for monitoring;
+- No structural waiting period exists between public propagation and execution.
+
+Instead, transactions are signed only after receiving the Execution Permit and are sent directly by the wallet, along with the Execution Permit and the per-permit encryption key, to the initial validation nodes designated in the Execution Permit (and not all initial validation nodes in the network).
 
 ### Phase 13: Registration in the Network Ledger (Transaction Information Alongside the Execution Permit)
 
