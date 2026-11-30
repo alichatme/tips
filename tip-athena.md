@@ -1213,21 +1213,19 @@ Access to the content of the received Execution Permit enables the wallet to kno
 - With which permitted signature algorithm the transaction must be prepared — as within the proposal framework, the network can determine the permitted signature algorithm in the permit according to the required difficulty level and operational conditions. The wallet, based on that (and by generating a compatible key through the child key generation mechanism, according to the hierarchical deterministic derivation model — including the TRC-102 standard and the OTAK-NES model), completes the ready-to-send transaction with the permitted algorithm;
 - To become aware of the conditions, path, and validity constraints of the permit — in such a way that in subsequent phases, the creation of transactions outside the path, lacking a permit, or outside the time window determined by the Network Protocol is prevented.
 
-### Phase 11: Conflict Management
+### Phase 11: Wallet — Displaying the Signature Window to the User and Signing the Transaction
 
-With network support of the AVP-DS capability, conflict management is part of the Network Protocol's decision-making process and is performed at two levels:
+With network support of the AVP-DS capability, prior to this phase, the "Managed Admission" process has been fully completed, as follows:
 
-Level One — Prediction and Prevention of Conflict, Before the Transaction Enters the Network
+- The transaction submission request has been sent by the wallet to the Network Protocol.
+- Incomplete or non-compliant requests have been filtered before occupying network resources, and the reason for rejection has been returned to the wallet.
+- Validation policies (including conflict prevention and predicting expected behavior and outcome) have been determined based on the independent or shared state of the transaction.
+- The roadmap, addressing, routing, validation components, and parallel software lanes have been formed.
+- The Execution Permit has been issued and sent to the wallet along with its per-permit encryption key.
 
-By reviewing the real-time network state, the information received from the wallet, its own policies, and the experience of past conflicts, the Network Protocol predicts and assesses the likelihood of conflict and determines preventive measures and the appropriate conflict management policy in each transaction's Execution Permit.
+The wallet has also prepared the transaction based on the permitted signature algorithm determined in the Execution Permit.
 
-Level Two — Identification and Management of Conflict, After the Transaction Enters the Network
-
-The execution components designated in the Execution Permit, upon identifying a conflict or exceptional condition, decrypt the encrypted copy retained in the Provisional State using the per-permit encryption key, verify the Execution Permit against the decrypted copy, review the completed validation stages, and send the verification report and conflict information to the Network Protocol. Decision-making regarding continuing the process, re-execution, issuing a new permit, changing the path, or rejecting the transaction rests exclusively with the Network Protocol, and all relevant components are required to execute its instructions.
-
-Analytical Report and Prevention of Conflict Recurrence
-
-For each identified conflict, the Network Protocol prepares and maintains an analytical report containing the cause, the manner of identification, the actions taken, and the final outcome. This information is used to improve the policies for issuing Execution Permits, selecting the validation path, validation nodes, domain, and execution engine, and to prevent the recurrence of similar conflicts in future transactions.
+Now in this phase, after all prerequisites for managed admission are provided, the wallet displays the signature window to the user. The user, upon viewing the information summary and final confirmation, signs the transaction.
 
 ### Phase 12: Consensus and Finality
 
