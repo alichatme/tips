@@ -1252,7 +1252,7 @@ With network support of the AVP-DS capability, the conditions required for such 
 
 Instead, transactions are signed only after receiving the Execution Permit and are sent directly by the wallet, along with the Execution Permit and the per-permit encryption key, to the initial validation nodes designated in the Execution Permit (and not all initial validation nodes in the network).
 
-### Phase 13: Initial Validation Nodes — Mandatory Line-by-Line Verification of the Execution Permit by Decrypting the Copy Stored in the Provisional State
+### Phase 13: Initial Validation Nodes — Upon Receiving the Transaction Along with the Execution Permit and the Per-Permit Encryption Key, Before Any Action, They Mandatorily Compare and Verify the Execution Permit Received from the Wallet Against the Other Copy of the Same Permit Stored in the Provisional State
 
 With network support of the AVP-DS capability, upon the very first entry of a transaction along with the Execution Permit and its per-permit encryption key into the network — the Execution Permit accompanying the transaction — is mandatorily verified line by line by the relevant initial validation nodes, to ensure the authenticity of the permit and its full compliance with the recorded Network Protocol instructions before any action is taken.
 
@@ -1281,6 +1281,10 @@ If the permit accompanying the transaction is manipulated in the transmission pa
 The mandatory verification of the Execution Permit, at the first stage of transaction entry into the network and by the relevant initial validation nodes, serves as an excellent point of reliance and a useful tool in the hands of the Network Protocol to facilitate the investigation and identification of unexpected behaviors of network components during the execution of a transaction. With a successful mandatory verification of an Execution Permit, it can be ensured that:
   - From the Time of Issuance by the Network Protocol Until the Very First Moment of Entry into the Network: In this state, the Network Protocol ensures that the admission of the transaction — within the framework of the roadmap, path, and permitted components recorded in accordance with the Execution Permit and defined instructions — has reached the initial validation nodes and fully matches the reference stored in the Provisional State.
   - From the Very First Moment of Entry into the Network Until the End of the Validation Stages: In this state, relying on the successful and mandatory verification of the Execution Permit at the moment of the transaction's entry into the network, in the event of occurrence or identification of any change or deviation from the Execution Permit instructions, the Network Protocol — relying on this verified point of reliance — can identify with higher precision the component that has exhibited unexpected behavior.
+ 
+### Phase 14: Initial Validation Nodes — Upon Successful Verification and Completion of Initial Validation, They Send the Transaction Along with the Execution Permit and the Per-Permit Encryption Key to the Execution Domain and Execution Engine Designated in the Execution Permit
+
+
 
 ### Overview of the Transaction Validation Path in the Network After Support of the AVP-DS Capability
 
@@ -1357,17 +1361,20 @@ The mandatory verification of the Execution Permit, at the first stage of transa
           │                                             │
           │                                             ▼
 ┌───────────────────────────────────────────────────────────┐
-│ 13: Initial Validation Nodes:                                        │
-│ Mandatory Line-by-Line Verification of the Execution Permit          │
-│ by Decrypting the Copy Stored in the Provisional State               │
+│ 13: Initial Validation Nodes: Upon Receiving the Transaction Along   │
+│ with the Execution Permit and the Per-Permit Encryption Key,         │
+│ They Mandatorily Compare and Verify the Execution Permit             │
+│ from the Wallet Against the Other Copy of the Same Permit Stored     │
+│ Stored in the Provisional State                                      │
 └─────────────────────────────┬─────────────────────────────┘
                                    │
                                    ▼
 ┌───────────────────────────────────────────────────────────┐
-│ 14: Initial Validation Nodes: After successful                       │
-│ verification and completion of initial validation, they              │
-│ send the transaction to the execution domain and                     │
-│ execution engine designated in the Execution Permit                  │
+│ 14: Initial Validation Nodes: Upon Successful Verification and       │
+│ Completion of Initial Validation, They Send the Transaction Along    │
+│ with the Execution Permit and the Per-Permit Encryption Key          │
+│ to the Execution Domain and Execution Engine Designated              │
+│ in the Execution Permit                                              │
 └─────────────────────────────┬─────────────────────────────┘
                                    │
                                    ▼
