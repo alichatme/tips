@@ -1360,13 +1360,9 @@ The mandatory verification of the Execution Permit, at the first stage of transa
                                  │
                                  ▼
 ┌───────────────────────────────────────────────────────────┐
-│ 13: Initial Validation Nodes: Using the received                     │
-│ per-permit encryption key along with the Execution Permit and the    │
-│ signed transaction from the wallet, they first decrypt               │
-│ the Execution Permit copy stored in the Provisional                  │
-│ State, and then verify the Execution Permit received                 │
-│ from the wallet line-by-line against the decrypted                   │
-│ version in the Provisional State                                     │
+│ 13: Initial Validation Nodes:                                        │
+│ Mandatory Line-by-Line Verification of the Execution Permit          │
+│ by Decrypting the Copy Stored in the Provisional State               │
 └─────────────────────────────┬─────────────────────────────┘
                                    │
                                    ▼
