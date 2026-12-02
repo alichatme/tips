@@ -1332,33 +1332,30 @@ The mandatory verification of the Execution Permit, at the first stage of transa
 └────────┬─────────────────────────────────────────┬────────┘
           │                                                 │
           ▼                                                ▼
-┌────────────────────┐         ┌──────────────────────────────────────┐
-│ 9: Network Protocol    │        │ 10: Network Protocol: Sending the           │
-│ Storing an encrypted   │        │ unencrypted Execution Permit along          │
-│ copy of the            │        │ with the per-permit encryption key          │
-│ Execution Permit       │        │ to the wallet                               │
-│ using the              │        └─────────────────┬────────────────────┘
-│ per-permit             │                             │
-│ encryption key in      │                             ▼
-│ the Provisional        │     ┌──────────────────────────────────────┐
-│ State                  │     │ 11: Wallet: Displaying the                  │
-└────────┬───────────┘     │ transaction signing window to the           │
-          │                    │ user and signing the transaction            │
-          │                    └─────────────────┬────────────────────┘
-          │                                         │
-          │                                         ▼
-          │                     ┌──────────────────────────────────────┐
-          │                     │ 12: Wallet: Sending the signed              │
-          │                     │ transaction along with the Execution        │
-          │                     │ Permit and the per-permit encryption        │
-          │                     │ key to the initial validation nodes         │
-          │                     │ designated in the Execution Permit          │
-          │                     └─────────────────┬────────────────────┘
-          │                                          │
-          │                                          │
-          └───────────────────┬────────────────┘
-                                 │
-                                 ▼
+┌────────────────────┐          ┌──────────────────────────────────────┐
+│ 9: Network Protocol    │          │ 10: Network Protocol: Sending the           │
+│ Storing an encrypted   │          │ unencrypted Execution Permit along          │
+│ copy of the            │          │ with the per-permit encryption key          │
+│ Execution Permit       │          │ to the wallet                               │
+│ using the              │          └─────────────────┬────────────────────┘
+│ per-permit             │                               │
+│ encryption key in      │                               ▼
+│ the Provisional        │          ┌──────────────────────────────────────┐
+│ State                  │          │ 11: Wallet: Displaying the                  │
+└────────┬───────────┘          │ transaction signing window to the           │
+          │                         │ user and signing the transaction            │
+          │                         └─────────────────┬────────────────────┘
+          │                                              │
+          │                                              ▼
+          │                        ┌──────────────────────────────────────┐
+          │                        │ 12: Wallet: Sending the signed              │
+          │                        │ transaction along with the Execution        │
+          │                        │ Permit and the per-permit encryption        │
+          │                        │ key to the initial validation nodes         │
+          │                        │ designated in the Execution Permit          │
+          │                        └─────────────────┬────────────────────┘
+          │                                             │
+          │                                             ▼
 ┌───────────────────────────────────────────────────────────┐
 │ 13: Initial Validation Nodes:                                        │
 │ Mandatory Line-by-Line Verification of the Execution Permit          │
