@@ -1303,8 +1303,22 @@ After successful verification and completion of initial validation, the initial 
 
 The initial validation nodes and other network members are not permitted to make independent decisions at any stage of validation and routing; each relevant component, after the successful completion of the validation of its stage, is required to route the transaction to the next component and path without any independent decision and strictly in accordance with the instructions recorded in the Execution Permit.
 
-### 
+### Phase 15: Execution Engine — Upon Receiving the Transaction Along with the Execution Permit and the Per-Permit Encryption Key, It Executes and Confirms the Transaction
 
+The initial validation nodes, after successful verification of the Execution Permit and completion of initial validation, in accordance with the roadmap designated in the Execution Permit, send the transaction, along with the respective Execution Permit and the per-permit encryption key, to the execution domain and execution engine designated in the Execution Permit.
+
+The execution engine designated in the Execution Permit, upon receiving the transaction along with the respective Execution Permit and the per-permit encryption key, completes the execution stages of the received transaction strictly in accordance with the instructions recorded in the Execution Permit. This execution includes state transitions, smart contract execution (if applicable), and any other native logic defined by the Network Protocol based on network policies in the Execution Permit.
+
+During the execution of the transaction, in the event that the execution engine identifies a conflict or exceptional condition, the execution engine first re-verifies the Execution Permit received along with the transaction from the initial validation nodes. This re-verification is performed as follows:
+
+- Decrypting the stored copy in the Provisional State: The execution engine, using the per-permit encryption key (which it received along with the transaction and the Execution Permit from the initial validation nodes), decrypts the encrypted copy of the Execution Permit stored in the Provisional State. Then, it compares the received Execution Permit accompanying the transaction line-by-line against the decrypted copy to ensure the authenticity and complete correctness of the permit.
+- Reviewing the completed validation stages: After verifying the permit, the execution engine reviews the completed validation stages to ensure the correct performance of the designated components and the conformity of the roadmap with the Execution Permit instructions.
+
+After re-verification and reviewing the completed stages, the execution engine sends the verification report and conflict information to the Network Protocol and waits to receive the final decision and instruction from the Network Protocol.
+
+After receiving the Network Protocol's instruction regarding the identified conflict or exception, the execution engine avoids any independent decision-making and continues the execution stage in accordance with the received instruction. Decision-making regarding the continuation of the process (including re-execution in the execution engine, changing the path, or rejecting the transaction, and other cases) rests exclusively with the Network Protocol, and all relevant components — including the execution engine — are required to strictly execute the instruction and decision of the Network Protocol.
+
+### 
 
 
 ### Overview of the Transaction Validation Path in the Network After Support of the AVP-DS Capability
@@ -1401,8 +1415,8 @@ The initial validation nodes and other network members are not permitted to make
                                    ▼
 ┌───────────────────────────────────────────────────────────┐
 │ 15: Execution Engine: Upon receiving the transaction                 │
-│ along with the verified Execution Permit and the                     │
-│ per-permit encryption key, executes and confirms the transaction     │
+│ along with the Execution Permit and the per-permit encryption key,   │
+│ It Executes and Confirms the Transaction                             │
 └─────────────────────────────┬─────────────────────────────┘
                                    │
                                    ▼
