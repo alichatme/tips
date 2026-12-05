@@ -1895,6 +1895,14 @@ Each Child Key:
 - After successful transaction confirmation, its identifier is recorded as **Consumed** in the network state.
 - Only after this status is recorded are the transaction and its signature published according to normal blockchain rules.
 
+Hardened Derivation Requirement
+
+Child Keys MUST be derived from the Access Key using hardened derivation only. Wallets MUST NOT use non-hardened derivation for the step from an Access Key to its Child Keys.
+
+With non-hardened derivation, a child private key combined with the parent public key and chain code allows the parent private key to be computed. Hardened derivation removes this path.
+
+Each Access Key and each signature scheme MUST use its own separate derivation branch.
+
 ### 3. Merkle Tree Structure
 
 In the OTAK-NES architecture, Child Keys are organised into a **Merkle Tree**.
