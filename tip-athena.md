@@ -1396,7 +1396,21 @@ The Network Protocol in this approach proceeds as follows:
 
 After receiving the simulation result, the Network Protocol compares it with the actual execution result, identifies the responsible step and component in case of deviation, and makes the final decision. Therefore, the Network Protocol is the decision-maker and comparator; however, the computation is performed by network components.
 
-###
+### Phase 17: Network — Transaction Entry into the Block and Start of the Consensus Process
+
+After the Network Protocol confirms that the execution result conforms to the expected behavior and outcome, the transaction enters the consensus process upon entering the block.
+
+The AVP-DS capability is not designed to cause any change or replacement in the fundamental mechanisms of the network — including consensus layers, protocol policies, or core validation rules. This capability only enables dynamic utilization of new capacities through the separation of the Decision Layer from the Execution Layer, using the addressing mechanism in the form of an Execution Permit. This capability increases the final transaction confirmation capacity by creating parallel validation paths in software. It manages the transaction from the request stage in the wallet through the final stage of the lifecycle and prevents conflicts before the transaction enters the network.
+
+Throughout these stages, the Network Protocol remains the exclusive decision-making authority, and the components associated with each transaction follow the instructions issued in the Execution Permit. Therefore, supporting networks can utilize their resources and capacities in a coordinated, dynamic, intelligent, and scalable manner, without requiring changes to the fundamental mechanisms, consensus, or core rules of the network.
+
+The role of AVP-DS at this stage is solely to prepare an optimized output for consensus:
+
+- Healthy and clean transactions: Transactions that have passed the AVP-DS control gates (admission filter, permit verification, initial validation, and the mandatory comparison of expected behavior and outcome) reach consensus — as a result, blocks contain a larger share of healthy transactions and block capacity utilization increases.
+- Waste reduction: Transactions with non-conformity have been filtered before entering the block and do not occupy block space — as a result, block capacity is fully dedicated to healthy transactions.
+- Batch preparation: Because dependencies and transaction paths have already been determined in the Execution Permit, the block producer can arrange transactions in the block more orderly without the need for re-execution or redundant conflict checking.
+
+### 
 
 ### Overview of the Transaction Validation Path in the Network After Support of the AVP-DS Capability
 
