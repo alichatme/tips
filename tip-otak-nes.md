@@ -2505,4 +2505,3 @@ All three approaches are fully compatible with the OTAK-NES architecture, althou
 - Option 3 offers the greatest operational compatibility by preserving the existing account identity. However, because historical signatures remain permanently recorded on-chain, its reduction in long-term signature exposure is inherently lower than that achieved by the first two approaches.
 ___
 ___
-
