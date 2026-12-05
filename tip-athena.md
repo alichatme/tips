@@ -1498,8 +1498,8 @@ After receiving the simulation result, the Network Protocol compares it with the
                                    │
                                    ▼
 ┌───────────────────────────────────────────────────────────┐
-│ 16: Network Protocol: Monitoring the expected behavior               │
-│                       and outcome                                    │
+│ 16: Network Protocol — Mandatory Monitoring and Comparison of        │
+│                        Expected Behavior and Outcome                 │
 └─────────────────────────────┬─────────────────────────────┘
                                    │
                                    ▼
