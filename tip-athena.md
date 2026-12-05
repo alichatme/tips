@@ -1518,7 +1518,8 @@ The role of AVP-DS at this stage is solely to prepare an optimized output for co
                                    │
                                    ▼
 ┌───────────────────────────────────────────────────────────┐
-│ 17: Network: Transaction entering the consensus process              │
+│ 17: Network — Transaction Entry into the Block                       │
+│               and Start of the Consensus Process                     │
 └─────────────────────────────┬─────────────────────────────┘
                                    │
                                    ▼
