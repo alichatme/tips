@@ -1318,8 +1318,85 @@ After re-verification and reviewing the completed stages, the execution engine s
 
 After receiving the Network Protocol's instruction regarding the identified conflict or exception, the execution engine avoids any independent decision-making and continues the execution stage in accordance with the received instruction. Decision-making regarding the continuation of the process (including re-execution in the execution engine, changing the path, or rejecting the transaction, and other cases) rests exclusively with the Network Protocol, and all relevant components — including the execution engine — are required to strictly execute the instruction and decision of the Network Protocol.
 
-### 
+### Phase 16: Network Protocol — Mandatory Monitoring and Comparison of Expected Behavior and Outcome
 
+After the transaction is executed and confirmed in the execution engine, and before the transaction enters the block, the Network Protocol enters the phase of monitoring the expected behavior and outcome, and compares the result obtained from the execution engine with the "expected behavior and outcome value" recorded in the Execution Permit.
+
+- If the actual result from the execution engine matches the expected behavior and outcome recorded in the Execution Permit, the transaction is directed by the execution engine to the next member designated in the Execution Permit.
+- In case of a mismatch between the execution result and the expected behavior or outcome: The Network Protocol first re-verifies the transaction's Execution Permit and reviews the completed validation and execution stages. If no cause for the mismatch is found in these reviews, the Network Protocol uses isolated simulation on a snapshot: it first takes a snapshot of the relevant state, then sends it to two different validation paths with different components and compares the three results with each other (the simulation result of path A, the simulation result of path B, and the actual execution result by the execution engine). This approach is the same for a transaction with an independent state, a shared state or root, or a transaction whose outcome depends on the outcome of an executing transaction, because a snapshot is an isolated simulation that does not change the live network state.
+
+Decision-making regarding how to manage the mismatch — including continuing the process, rejecting the transaction, re-execution, issuing a new permit, changing the path, or re-validation via two different paths with different components and comparing their results, depending on the transaction's state (independent state, or a transaction with a shared state or root, or a transaction whose outcome depends on the outcome of an executing transaction) and/or using a snapshot (an isolated simulation) — rests exclusively with the Network Protocol, and all components are required to execute the instructions issued by the Network Protocol.
+
+After identifying the mismatch and resolving it, the Network Protocol prepares an analytical report including the result of the Execution Permit verification, a review of the completed validation stages, the causes and supplementary information of the mismatch, and finally, the actions taken to manage and resolve the mismatch and the final result obtained. These reports are used to prevent recurrence of mismatches in future predictions and to increase certainty and accuracy in predicting the expected behavior and outcome of future transactions.
+
+Why Should the Final Comparison Be Performed by the Network Protocol and Not the Execution Engine?
+
+The question may arise as to why the execution engine — which has both the actual execution result and the expected behavior and outcome value recorded in the Execution Permit — does not perform this comparison itself and report the result to the Network Protocol. The answer lies in a fundamental principle: the separation of the decision-making layer from the execution layer.
+
+The execution engine is the executor. The Network Protocol is the supervisor and decision-maker. If the execution engine itself compares the execution result with the expected value and declares "it matches," then the executor has become its own judge. This situation creates two fundamental risks:
+
+- Risk of error concealment by a malicious or faulty execution engine: If the execution engine is malicious or suffers from a software error, it can report an incorrect result as "matching" and conceal the mismatch. In this case, a transaction whose execution result does not match the expected value enters the subsequent validation stages and causes an inconsistent state.
+- Risk of lacking an independent reference for verification: Based on the AVP-DS capability, the Network Protocol is the decision-making authority and must be able to verify the correctness of the result completely independently of the execution layer. If the execution engine is the sole reference for comparison, there will be no independent layer to detect errors or violations by the execution engine.
+
+This supervision does not create additional overhead. In simple transactions, this comparison is usually a comparison of two numerical values. In more complex transactions, such as smart contract calls, it is a comparison of a set of state changes, outputs, or conditions defined in the Execution Permit. However, in both cases, the comparison overhead is very small.
+
+The independent supervision of the Network Protocol not only does not create additional overhead but also provides an independent layer for detecting errors or violations by network components. The final comparison of the expected behavior and outcome value with the actual execution result rests exclusively with the Network Protocol — not the execution engine. The execution engine can send the execution result to the Network Protocol, but the final judgment on conformity or non-conformity, and the decision on whether to continue or halt the process, is solely the responsibility of the Network Protocol. This principle ensures that no transaction with an inconsistent result enters the continuation of the validation process with an unhealthy state without supervision.
+
+Why Must the Comparison After the Execution Engine and Before Consensus Be Mandatory?
+
+The comparison of the actual execution result with the expected behavior and outcome value must be mandatory, because the monitoring of expected behavior and outcome is performed at the most precise and critical point in the transaction lifecycle: after the execution is completed in the execution engine and before the transaction enters the block. This position is not chosen randomly; rather, it stems from several fundamental principles:
+
+- This point is the network's last opportunity to detect a mismatch before immutability.
+   After the transaction enters the block and is finally confirmed in subsequent stages, the transaction's result becomes immutable and no mechanism can correct it. Therefore, comparing the result with the expected value is the network's only opportunity to prevent a transaction with an unhealthy state from occupying block space.
+- Without mandatory enforcement, the "expected behavior and outcome" mechanism has no executive power.
+   If the comparison of expected behavior and outcome is "optional" — meaning the Network Protocol "can" compare but is not obligated to — then the entire "expected behavior and outcome" mechanism degrades into an optional recommendation, not a protocol requirement. Transactions with mismatches can fill block space without any obstacle.
+- The mandatory nature of comparing expected behavior and outcome is consistent with the mandatory verification of the Execution Permit.
+   These two are, in fact, two complementary control gates at two important points in the transaction validation lifecycle: the mandatory verification of the Execution Permit at the very first moment of entry into the network, and the mandatory monitoring of expected behavior and outcome at the very first stage of the transaction's entry into the block.
+- Mandatory enforcement provides a structural guarantee:
+   No transaction with an inconsistent result, given the Network Protocol's supervision, enters the block space.
+
+Mismatch Prevents the Transaction from Entering Subsequent Validation Stages — Thus Freeing Up Validation Capacity for Healthy Transactions
+
+"Mandatory comparison of expected behavior and outcome" does not mean "halting the entire network in case of a mismatch"; rather, it means preventing a transaction with a mismatch from entering subsequent validation stages, and consequently, block capacity is fully dedicated to healthy and clean transactions.
+
+This approach is "Reducing Waste" and "Batch Preparation." By filtering out transactions with mismatches before entering the block, blocks contain a larger share of healthy transactions, block capacity efficiency increases (not raw block capacity), and validation capacity in the network is effectively optimized.
+
+AVP-DS Does Not Oppose the Atomicity Principle; Rather, It Opposes the Waste of Resources Caused by Preventable Reverts. Each revert means the repeated return of the same transaction to the validation cycle and the occupation of network capacity without achieving a result. With network support of the AVP-DS capability, the Network Protocol strives to minimize the waste of processing power by monitoring unhealthy transactions from the moment of request and guiding healthy transactions to a result, not by removing the atomicity principle.
+
+Other transactions in their parallel lanes are validated without stopping; each transaction has its own independent path. Therefore, a mismatch in one transaction does not halt the validation of other transactions — and this is one of the fundamental advantages based on the AVP-DS capability: as a result, the network remains fully active until the result of a transaction is obtained and the Protocol's decision is received, and it processes healthy transactions without stopping processing/execution.
+
+More precisely: what may be time-consuming is the isolated simulation process on the snapshot. During this time, the network remains fully active and processes other transactions without stopping processing/execution. The final result is that the network's block capacity, instead of being wasted and filled with unhealthy transactions, is fully dedicated to healthy and clean transactions.
+
+Isolated Simulation on Snapshot — A Uniform Approach for Both Types of Transactions
+
+In case of a mismatch between the execution result and the expected behavior and outcome, the Network Protocol uses isolated simulation on a snapshot for re-examination. This approach is based on a fundamental characteristic of a snapshot: a snapshot is an isolated copy of the state, and simulation on it does not change the live network state. For this reason, unlike actual execution, which for transactions with a shared state must use the "shared path," simulation on a snapshot can be sent to two different validation paths with different components — without violating the "shared path" principle, because no conflict is created in the live state.
+
+Isolated Simulation Process
+
+The Network Protocol in this approach proceeds as follows:
+
+- Taking a snapshot of the relevant state: The Network Protocol takes a snapshot of the relevant state:
+   - For transactions with an independent state: a snapshot of the independent state (the relevant account or non-overlapping resource).
+   - For transactions with a shared state or shared root (or dependent on the outcome of an executing transaction): a snapshot of the shared state at the correct point in the shared path — i.e., before the execution of this transaction and taking into account the order of related transactions — is taken. This snapshot records the shared state at the exact moment when the transaction in question should have been executed on it.
+- Sending the snapshot to two different validation paths with different components: Each path simulates the transaction in isolation on the snapshot — without changing the live state. These two paths use different components (different validation nodes and execution engines) so that a possible error in one path is not repeated in the other.
+- Triple comparison: The Network Protocol compares the three results with each other:
+   - The simulation result of path A
+   - The simulation result of path B
+   - The actual execution result by the execution engine
+- Analysis of results:
+   - If all three results are identical: double confirmation of execution correctness is obtained.
+   - If the two simulations are identical and differ from the actual result: the error is likely in the main executor (execution engine), and the Network Protocol can identify it as a suspicious component or one exhibiting abnormal behavior.
+   - If the two simulations differ from each other: the error is in one of the simulation paths, and the Network Protocol needs further investigation (e.g., a third simulation in a third path).
+   - If one of the simulations is identical to the actual result and the other differs: the error is likely in the differing simulation path.
+
+"Network Protocol" is a logical layer, and simulation computations are performed by network components under protocol rules. To ensure correctness, the isolated simulation must be performed under the following conditions:
+
+- Independence from the main executor: The simulation is performed by execution engines that did not execute the main transaction — so that a possible error of the main executor is not repeated in the simulation.
+- Independence from initial validation nodes: The simulation is performed using a different path and combination from the initial validation nodes that validated the transaction — so that a possible error of the initial validation is not repeated in the simulation.
+
+After receiving the simulation result, the Network Protocol compares it with the actual execution result, identifies the responsible step and component in case of deviation, and makes the final decision. Therefore, the Network Protocol is the decision-maker and comparator; however, the computation is performed by network components.
+
+###
 
 ### Overview of the Transaction Validation Path in the Network After Support of the AVP-DS Capability
 
