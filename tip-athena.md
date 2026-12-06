@@ -1410,7 +1410,22 @@ The role of AVP-DS in this phase is solely to prepare an optimized output for co
 - Reducing waste: Transactions with mismatches have been filtered out before entering the block and do not occupy block space — as a result, block capacity is fully dedicated to healthy transactions.
 - Batch preparation: Since transaction dependencies and paths have already been determined in the Execution Permit, the block producer can arrange transactions more orderly in the block without the need for re-execution or repeated conflict checking.
 
-### 
+### Phase 18: Network — Recording the Transaction and Execution Permit in the Ledger and Cleaning Up Temporary Data
+
+In this phase, after the transaction reaches finality in the consensus process, the final result of the transaction, along with the "Execution Permit" (or its associated verifiable cryptographic commitment), is recorded in the network ledger. After final recording, the temporary data accompanying the transaction, as well as the temporary data related to the transaction that was stored in the network, are removed.
+
+Cleaning Up Temporary Data:
+
+- Removing the Encryption Key from the Operational Cycle: The "per-permit encryption key" (which had accompanied the transaction throughout its path) is never recorded in the ledger and, after the final recording of the transaction, is removed from the operational cycle.
+- Removing the Copy Stored in the Provisional State: The encrypted copy of the Execution Permit that was retained in the Provisional State is removed from the Provisional State after the final recording of the transaction and permit in the ledger, so that the Provisional State contains only active and in-process data.
+
+Transparency and Auditability in the Ledger
+
+In many conventional networks, when a transaction is recorded in the network ledger, only items such as the final transaction result, the signature hash, the sender and receiver addresses, the amount and type of asset, and other public information are visible — and no information about the validation path and related components, including the responsible nodes or the execution engine, is present.
+
+In contrast, with network support of the AVP-DS capability, it becomes possible to fully reconstruct the validation path alongside the public information. This transparency — the ability to reconstruct and audit — is among the benefits of network support of the AVP-DS capability. For this reason, the network stores the Execution Permit, or the verifiable cryptographic commitment associated with the transaction, along with other public transaction information, in the network ledger.
+
+The information recorded in the ledger enables independent auditing, reconstruction of the transaction's execution path, verification of the performance of network components and monitoring of the behavior of related components (including nodes and engines), evaluation of validator performance, and analysis of the validation process — even years after finality.
 
 ### Overview of the Transaction Validation Path in the Network After Support of the AVP-DS Capability
 
