@@ -1539,10 +1539,8 @@ The information recorded in the ledger enables independent auditing, reconstruct
                                    │
                                    ▼
 ┌───────────────────────────────────────────────────────────┐
-│ 18: Network: Recording the transaction and Execution                 │
-│ Permit in the network ledger, removing the per-permit                │
-│ encryption key accompanying the transaction, and also removing the   │
-│ Execution Permit stored in the Provisional State                     │
+│ 18: Network — Recording the Transaction and                          │
+│  Execution Permit in the Ledger and Cleaning Up Temporary Data       │
 └───────────────────────────────────────────────────────────┘
 
 ```
