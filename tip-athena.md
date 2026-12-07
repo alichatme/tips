@@ -550,82 +550,6 @@ What network support of the AVP-DS capability actually provides with the current
 Since the validation output is pre-separated into independent groups with support of the AVP-DS capability, networks can, in the future, if they wish, employ these groups in parallel consensus and finalization mechanisms (such as multi-block or committee models); this decision is entirely at the discretion of the Network Protocol, and the AVP-DS capability does not mandate it.
 ___
 ___
-# Comparison of ATHENA with Other Scalability Solutions
-
-Improving scalability has long been one of the primary research objectives in blockchain technology, and numerous architectural approaches have been proposed to achieve this goal. Most existing solutions increase transaction throughput by modifying one or more fundamental components of blockchain architecture, such as the consensus algorithm, ledger organization, execution model, or transaction processing flow.
-
-ATHENA pursues the same objective through a fundamentally different architectural philosophy.
-
-Rather than redesigning the consensus protocol, partitioning the global ledger, modifying the account model, or replacing the native validation mechanism, ATHENA introduces an integrated transaction lifecycle management architecture that intelligently manages transactions from their admission into the network until their final commitment to the global ledger.
-
-Within ATHENA, a transaction begins with an Admission Request submitted by the wallet according to the Host Protocol. ATHENA then collects the required contextual information from both the wallet and the network, dynamically selects the initial validator nodes, forms the initial parallel validation group, determines the appropriate execution domain, selects the least-loaded parallel execution engine within that domain, and generates an Execution Permit that defines the complete validation path of the transaction.
-
-The Execution Permit becomes the authoritative validation contract for the entire transaction lifecycle. One copy is securely stored within the Canonical Copy for future verification, while another copy is delivered to the wallet, allowing the signed transaction to be forwarded to the designated validator nodes.
-
-From this point forward, every component of the network—including validators, execution engines, consensus participants, and other protocol components—processes the transaction exclusively according to the information contained in the Execution Permit and the policies defined by the Host Protocol, without independently redefining the transaction's execution path.
-
-Furthermore, ATHENA introduces a novel Execution Permit–based conflict management mechanism. Whenever execution conflicts or exceptional conditions are detected, ATHENA first re-verifies the Execution Permit and the completed validation path before managing the continuation of transaction processing according to Host Protocol policies. The transaction is therefore managed from the exact stage where the conflict is detected rather than restarting the entire validation lifecycle.
-
-In addition, ATHENA generates analytical reports describing detected conflicts, their causes, applied resolution strategies, and final outcomes. These reports are provided to the Host Protocol as architectural feedback, enabling continuous improvement of future admission policies, scheduling decisions, validator selection strategies, execution domain assignment, execution engine selection, and Execution Permit generation.
-
-Consequently, ATHENA improves the operational capacity of the network through intelligent lifecycle management, dynamic validator selection, parallel initial validation, intelligent execution scheduling, and proactive conflict management while remaining fully compatible with the native blockchain architecture.
-
-### Comparison with Sharding
-
-Sharding increases network throughput by partitioning the global state and ledger into multiple independent shards. Each shard maintains its own subset of validators and network state, requiring additional coordination mechanisms for cross-shard transactions.
-
-ATHENA follows a fundamentally different approach.
-
-It never partitions the network state or the global ledger. All validators continue operating on the same global state and unified ledger.
-
-Instead of dividing the blockchain itself, ATHENA dynamically organizes validator nodes into parallel initial validation groups while maintaining a unified consensus process and a single global ledger.
-
-### Comparison with Layer 2 Solutions
-
-Layer 2 solutions typically improve scalability by moving a substantial portion of transaction execution outside the main blockchain and recording only the final settlement on Layer 1.
-
-ATHENA adopts a different architectural model.
-
-Transactions remain fully governed by the native protocol of the host blockchain. ATHENA intelligently manages transaction admission, initial validation, scheduling, execution domain selection, execution engine selection, and transaction lifecycle management without moving transaction ownership or validation outside the main protocol.
-
-When supported by the Host Protocol, ATHENA may also direct transactions toward Layer 2 execution environments in addition to Layer 1 execution engines.
-
-Therefore, ATHENA is neither a replacement for Layer 2 solutions nor an alternative to them. Instead, it functions as a complementary architectural layer capable of providing intelligent admission management and transaction scheduling alongside Layer 2 technologies.
-
-### Comparison with Block Size Scaling
-
-Some blockchain networks increase throughput by enlarging block size, allowing more transactions to be included in each block. Although this approach may improve throughput, it generally increases hardware requirements, bandwidth consumption, block propagation time, and node synchronization overhead.
-
-ATHENA does not modify block size.
-
-However, it remains fully compatible with any future block size adjustments introduced by the Host Protocol and can simultaneously benefit from larger blocks while continuing to optimize transaction admission, validation, and execution scheduling.
-
-### Comparison with Consensus Algorithm Optimization
-
-Some scalability approaches seek higher throughput by replacing or fundamentally modifying the consensus algorithm.
-
-ATHENA intentionally avoids this approach.
-
-Validation, voting, block production, and transaction finalization continue to operate entirely according to the native consensus mechanism of the Host Protocol.
-
-Because ATHENA operates independently of the consensus algorithm itself, future modifications or upgrades to the consensus protocol can be adopted without requiring redesign or architectural changes within ATHENA.
-
-### ATHENA's Architectural Position
-
-From an architectural perspective, ATHENA can be viewed as an **Integrated Transaction Lifecycle Management Layer** operating within Layer 1.
-
-Unlike other scalability approaches:
-
-- Sharding increases capacity by partitioning network state and ledger.
-- Layer 2  increases capacity by moving execution outside the main chain.
-- Block size scaling increases capacity by enlarging individual blocks.
-- Consensus optimization increases capacity by modifying the consensus mechanism.
-
-ATHENA increases the network's operational capacity through intelligent lifecycle management, dynamic validator selection, parallel initial validation, execution domain classification, intelligent execution engine selection, Execution Permit–based validation management, and proactive conflict resolution, while leaving all fundamental components of the blockchain architecture unchanged.
-
-For this reason, ATHENA is designed as a complementary Layer 1 architecture that can coexist with future scalability technologies, provided they remain compatible with the policies and operational constraints defined by the Host Protocol.
-___
-___
 # Key Features and Mechanisms of the Network After Support of the AVP-DS Capability
 
 ### « Provisional State »
@@ -1685,6 +1609,103 @@ ATHENA significantly reduces the attack surface at the transaction admission and
 - And overseeing the execution of defined policies.
 
 However, ATHENA is not responsible for the consensus algorithm or the fundamental security of the Host Protocol. It serves solely as a complementary layer that manages and controls the transaction lifecycle—from the initial admission request through to final monitoring after ledger recording.
+___
+___
+# Adding the AVP-DS Capability to Other Scalability Solutions
+
+Improving scalability has long been one of the primary research objectives in blockchain technology, and numerous technical solutions have been proposed to achieve this goal. Most existing solutions increase transaction throughput by altering one or more fundamental components of the blockchain structure — such as the consensus algorithm, ledger organization, execution model, or transaction execution flow.
+
+With network support of the AVP-DS capability, the same objective is pursued with a fundamentally different technical philosophy.
+
+Instead of redesigning the consensus protocol, partitioning the global ledger, modifying the account model, or replacing the native validation mechanism, an integrated transaction lifecycle management mechanism is introduced that dynamically and intelligently manages transactions from admission into the network until their final recording in the global ledger. This capability remains compatible with all existing designs without changing any of the fundamental components of the network.
+
+After receiving the required information in the form of a transaction submission request from the wallet — and after monitoring the real-time load and receiving the required and supplementary information from network components — the Network Protocol, by identifying and determining the policies related to the transaction's state (independent state, shared state or shared root, or a transaction whose outcome depends on the outcome of an executing transaction) and based on conflict prevention policies and the required difficulty level, evaluates the current operational state and issues the respective Execution Permit in two versions by creating a parallel software validation lane that includes the validation roadmap, addressing, routing, and directing the transaction to the designated components (and not the entire hardware capacity of the network).
+
+The Network Protocol encrypts one copy of the Execution Permit using a per-permit encryption key and stores the encrypted permit in the Provisional State; then, it sends the same per-permit encryption key — with which the copy stored in the Provisional State was encrypted — along with the second unencrypted copy of the Execution Permit, to the wallet — the transaction submission requester.
+
+Upon receiving the Execution Permit along with its per-permit encryption key, the wallet enables the user to sign the transaction. After the user signs the transaction, the wallet sends the signed transaction, along with the Execution Permit and the per-permit encryption key (which is used to decrypt the stored copy of the permit in the Provisional State), directly to the initial validation nodes designated in the Execution Permit, and not to all initial validation nodes in the network.
+
+From this point onward, every network component — including validation nodes, execution engines, and other relevant components — executes and validates the transaction exclusively based on the information contained in the Execution Permit and the policies defined by the Network Protocol, without independently redefining or altering the transaction's execution path.
+
+### Interoperability of Heterogeneous Components via the Execution Permit
+
+Beyond maintaining compatibility with existing components, the AVP-DS capability creates a novel mechanism among various network components — in addition to the conventional communication layer mechanism — an interoperability that was previously impossible.
+
+In conventional networks, each network component (validation node, execution engine, execution domain) operates independently based on its internal logic, and coordination among the components of a network — especially when a network decides to support multiple signature algorithms, various components with different processing capacities, a set of different validation and consensus mechanisms, or different functionalities — is sometimes impossible or requires complex and costly coordination mechanisms.
+
+The AVP-DS capability determines and specifies these coordinations via the Execution Permit, per transaction, for the components related to the validation of that transaction at each stage of validation; such that:
+
+- What must be done — specific instructions per component for each transaction, from the moment of entry until final recording in the ledger.
+- Where it must be sent — precise addressing and dedicated routing per transaction; each component, in accordance with the received Execution Permit, after completing the transaction's execution, routes it along with the Execution Permit and the per-permit encryption key to the next component specified in the Execution Permit.
+- Which path it must traverse — the complete validation and execution roadmap, including initial validation nodes, execution domain, execution engine, and other designated components.
+- Based on what mechanism it must operate — scheduling policies, conflict management, permitted signature algorithm, influenced by the degree of certainty in predicting the expected behavior and outcome.
+
+In this manner, the Execution Permit acts as a common language among heterogeneous components: nodes with different processing capacities, engines with different functionalities and speeds, and domains with different validation policies — all within the framework of a single Execution Permit and in a coordinated manner, serving the network's validation and on a per-transaction basis. This interoperability is achieved without the need to change the internal logic of any component, and solely through addressing, routing, and the roadmap recorded in the Execution Permit.
+
+The result is something that was previously impossible: bringing together various components with different functionalities into a coordinated set — without redesigning them, without imposing uniformity, and without the need for costly mechanisms.
+
+### AVP-DS: A Complement to Existing Scalable Technologies and Highly Compatible for Integration with Them
+
+1. In Case of Integration with Sharding
+
+Sharding enables parallel transaction execution by partitioning the network and ledger state into multiple independent or semi-independent parts. However, managing validation paths, resource allocation, and coordination among transactions involving multiple shards remain significant challenges in this structure.
+
+With network support of the AVP-DS capability, the Network Protocol, using the Execution Permit mechanism and address-based parallel validation paths, enables the organization and routing of transactions within each shard. Additionally, the Network Protocol manages and coordinates the required execution paths for cross-shard transactions through Execution Permits.
+
+In such a structure, the Network Protocol, based on the AVP-DS capability and the Execution Permit mechanism, assists in selecting appropriate validation paths, allocating processing resources more efficiently, and reducing interference among independent processes.
+
+The AVP-DS capability does not replace cross-shard consensus mechanisms, state coordination, or the guarantee of atomicity for cross-shard transactions; rather, it makes the management of transactions dynamic and intelligent based on the sharding structure and the network's validation policies.
+
+2. In Case of Integration with Layer 2 Solutions
+
+Layer 2 solutions attempt to reduce the execution load on Layer 1 and increase the overall network capacity by moving a portion of transaction execution to environments outside the main chain.
+
+The AVP-DS capability enables the Network Protocol to take on the responsibility of managing and directing validation paths alongside these solutions. If supported, the Network Protocol routes transactions to appropriate execution environments in Layer 1 or Layer 2 using the Execution Permit mechanism, and organizes parallel validation paths in each environment based on Execution Permits and available capabilities.
+
+This approach assists in better managing transaction flows, more effective use of execution resources, and more orderly coordination between validation and settlement stages.
+
+The AVP-DS capability does not replace Layer 2's specific security mechanisms, including proof systems, settlement guarantees, or their finalization mechanisms. These responsibilities remain with the Layer 2 structure and the Network Protocol.
+
+3. In Case of Integration with Block Size Scaling
+
+Increasing block size is one method to increase the network's nominal capacity for admitting transactions. However, larger blocks alone do not guarantee that all created capacity is utilized effectively.
+
+The AVP-DS capability enables the Network Protocol to improve the efficiency of utilizing existing capacity by managing validation paths and identifying inconsistent, incomplete, or invalid transactions before they enter the final execution and block process.
+
+Furthermore, by organizing independent transactions into parallel validation paths and better managing execution dependencies, the Network Protocol utilizes network resources more orderly and effectively.
+
+Consequently, the AVP-DS capability ensures that alongside block size scaling, the operational efficiency of the created capacity is improved. Transactions pass through the control gates of AVP-DS (admission filter, permit verification, initial validation, and mandatory comparison of expected behavior and outcome) and then reach consensus — as a result, blocks contain a larger share of healthy transactions, and the efficiency of effective block capacity increases.
+
+4. In Case of Integration with Signature Algorithm Optimization
+
+Signature algorithm optimization, including the use of faster implementations, hardware acceleration, and new cryptographic algorithms, plays a significant role in increasing the efficiency of transaction validation.
+
+The AVP-DS capability enables the Network Protocol to route validation paths based on the permitted signature algorithm of each transaction and the software or hardware capabilities of network nodes, using the information in the Execution Permits.
+
+For example, if a transaction uses a specific signature algorithm, the Network Protocol, within the Execution Permit, routes the transaction to validation paths and nodes that have better implementation and compatibility with that algorithm.
+
+Furthermore, transactions whose signature validations are independent of each other are executed via parallel paths. This capability, alongside optimized cryptographic algorithm implementations, including post-quantum algorithms, increases the efficiency of the validation process — provided that the relevant algorithms are accepted and supported as a software capability by the Network Protocol.
+
+The AVP-DS capability is not designed to replace existing scalability technologies; rather, it functions as a complementary capability alongside them. This capability, through dynamic management of validation paths, intelligent allocation of execution resources, and routing transactions based on Execution Permits, improves the efficiency of sharding, Layer 2 solutions, block size scaling, and signature algorithm optimization.
+
+Ultimately, the extent and manner of this integration depend on compatibility with the Network Protocol, security guarantees, and the network's operational policies.
+
+### Technical Position of the AVP-DS Capability
+
+From a technical perspective, the AVP-DS capability operates as an integrated transaction lifecycle management layer within Layer 1. Unlike other scalability approaches:
+
+- Sharding increases capacity by partitioning network state and the ledger.
+- Layer 2 increases capacity by moving execution outside the main chain.
+- Block size scaling increases capacity by enlarging individual blocks.
+- Consensus optimization, by cleansing incoming transactions. (Note: This is translated literally from the text, likely meaning "by cleansing incoming transactions")
+
+The AVP-DS capability increases the network's operational capacity through intelligent lifecycle management, dynamic validator selection, creation of parallel validation lanes, execution domain classification, intelligent execution engine selection, Execution Permit-based validation management, and proactive conflict resolution, while leaving all fundamental components of the blockchain structure unchanged.
+
+For this reason, the AVP-DS capability is designed as a complementary Layer 1 mechanism and coexists with future scalability technologies.
+
+### AVP-DS: A Jack-of-All-Trades Solution
+
+The AVP-DS capability is a jack-of-all-trades solution; because it neither replaces any existing scalability solutions nor competes with them. This capability is compatible with any network structure — centralized or decentralized, sharded or monolithic, Layer 1 or Layer 2 — and with any consensus mechanism — sequential or parallel, and with various signature models, classical or post-quantum — and increases their efficiency alongside them.
 ___
 ___
 # The AVP-DS Capability Vision for the Network
