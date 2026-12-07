@@ -1490,31 +1490,31 @@ The information recorded in the ledger enables independent auditing, reconstruct
 │ Storing an encrypted   │          │ unencrypted Execution Permit along          │
 │ copy of the            │          │ with the per-permit encryption key          │
 │ Execution Permit       │          │ to the wallet                               │
-│ using the              │          └─────────────────┬────────────────────┘
-│ per-permit             │                               │
-│ encryption key in      │                               ▼
-│ the Provisional        │          ┌──────────────────────────────────────┐
-│ State                  │          │ 11: Wallet: Displaying the                  │
-└────────┬───────────┘          │ transaction signing window to the           │
+│ using the per-permit   │          └─────────────────┬────────────────────┘
+│ encryption key in      │                               │
+│ the Provisional State  │                               ▼
+└────────┬───────────┘          ┌──────────────────────────────────────┐
+          │                         │ 11: Wallet: Displaying the                  │
+          │                         │ transaction signing window to the           │
           │                         │ user and signing the transaction            │
           │                         └─────────────────┬────────────────────┘
           │                                              │
           │                                              ▼
-          │                        ┌──────────────────────────────────────┐
-          │                        │ 12: Wallet: Sending the signed              │
-          │                        │ transaction along with the Execution        │
-          │                        │ Permit and the per-permit encryption        │
-          │                        │ key to the initial validation nodes         │
-          │                        │ designated in the Execution Permit          │
-          │                        └─────────────────┬────────────────────┘
-          │                                             │
-          │                                             ▼
+          │                         ┌──────────────────────────────────────┐
+          │                         │ 12: Wallet: Sending the signed              │
+          │                         │ transaction along with the Execution        │
+          │                         │ Permit and the per-permit encryption        │
+          │                         │ key to the initial validation nodes         │
+          │                         │ designated in the Execution Permit          │
+          │                         └─────────────────┬────────────────────┘
+          │                                              │
+          │                                              ▼
 ┌───────────────────────────────────────────────────────────┐
 │ 13: Initial Validation Nodes: Upon Receiving the Transaction Along   │
 │ with the Execution Permit and the Per-Permit Encryption Key,         │
 │ They Mandatorily Compare and Verify the Execution Permit             │
 │ from the Wallet Against the Other Copy of the Same Permit Stored     │
-│ Stored in the Provisional State                                      │
+│ in the Provisional State                                             │
 └─────────────────────────────┬─────────────────────────────┘
                                    │
                                    ▼
