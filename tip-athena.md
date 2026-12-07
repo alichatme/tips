@@ -1097,12 +1097,16 @@ The Execution Permit is not merely a permit for network entry; rather, it is the
 
 The Execution Permit is issued on a per-transaction basis and based on conflict prevention policies and the required difficulty level, and includes the following:
 
-- The designated components responsible for validation on a per-transaction basis;
-- The determined difficulty level (only for transactions with an independent state);
-- Default exception and conflict management;
-- Designation of the permitted signature algorithm;
-- Expected behavior or outcome;
-- Utilization of designated components and not the entire available hardware capacity of the network, including initial validators, execution domain, and the least-loaded execution engine among the parallel engines of that domain;
+- The designated components responsible for validation on a per-transaction basis
+- The determined difficulty level (only for transactions with an independent state)
+- Default exception and conflict management
+- Designation of the permitted signature algorithm
+- Expected behavior or outcome
+- Transaction type
+- Amount being transferred
+- Sender address
+- Receiver address
+- Utilization of designated components and not the entire available hardware capacity of the network, including initial validators, execution domain, and the least-loaded execution engine among the parallel engines of that domain
 - And other required parameters based on Network Protocol requirements.
 
 The Execution Permit is the official document and dedicated roadmap of that transaction, in which the Network Protocol's decisions — based on conflict management policies and required difficulty, including designated components, validation path, addressing, and other necessary parameters — are recorded. This permit will be the basis for executing all subsequent phases of the transaction lifecycle in the network, and all designated components are required to act strictly in accordance with it.
