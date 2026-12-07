@@ -1206,7 +1206,91 @@ The mandatory verification of the Execution Permit, at the first stage of transa
   - From the Time of Issuance by the Network Protocol Until the Very First Moment of Entry into the Network: In this state, the Network Protocol ensures that the admission of the transaction — within the framework of the roadmap, path, and permitted components recorded in accordance with the Execution Permit and defined instructions — has reached the initial validation nodes and fully matches the reference stored in the Provisional State.
   - From the Very First Moment of Entry into the Network Until the End of the Validation Stages: In this state, relying on the successful and mandatory verification of the Execution Permit at the moment of the transaction's entry into the network, in the event of occurrence or identification of any change or deviation from the Execution Permit instructions, the Network Protocol — relying on this verified point of reliance — can identify with higher precision the component that has exhibited unexpected behavior.
  
-### Phase 14: Initial Validation Nodes — Upon Successful Verification and Completion of Initial Validation, They Send the Transaction Along with the Execution Permit and the Per-Permit Encryption Key to the Execution Domain and Execution Engine Designated in the Execution Permit
+### Phase 14: Initial Validation Nodes — Mandatory Matching of the Signed Transaction with the Verified Execution Permit
+
+After the initial validation nodes successfully verify and confirm the authenticity of the Execution Permit, the second stage of the initial validation control gates begins: mandatory matching of the signed transaction with the content of the verified Execution Permit.
+
+In this phase, before any subsequent action, the designated initial validation nodes:
+
+- match the transaction sender address against the address recorded in the Execution Permit,
+- match the transaction receiver address against the address recorded in the Execution Permit,
+- match the transaction asset amount against the amount recorded in the Execution Permit,
+- match the transaction asset type against the type recorded in the Execution Permit,
+- in the case of a smart contract invocation, match the contract address and invocation parameters (or their valid cryptographic commitment) against the values recorded in the Execution Permit,
+- and match any other information the Network Protocol has designated for matching,
+
+mandatorily and item-by-item against one another.
+
+Why Is This Matching Essential? (Explanation of the Attack Assumption)
+
+Suppose an attacker in the transaction transmission path, or a malicious node in the network validation path, succeeds in recovering the signature of a transaction and, through signature analysis, obtains the private key corresponding to that transaction. In such a case, the attacker can use the recovered private key to create a new transaction with arbitrary content (for example, transferring assets to the attacker’s own address) and replace the previous transaction with it.
+
+Although, based on the AVP-DS capability, the transaction is not sent from the wallet to an ordinary validation node and is not placed in a public and shared space; rather, the transaction is sent from the wallet directly to the initial validation nodes designated in the Execution Permit, without being placed in a shared memory. Nevertheless, under the above assumption, even if the attacker has access to all initial validation nodes or all transaction transmission paths — which, given the vast geographical distribution, the multiplicity of initial validation nodes, and the use of encrypted communication between the wallet and the network, is highly unlikely — under a strict assumption and from a cryptographic perspective, this new transaction has a valid signature and, at first glance, is indistinguishable from the original transaction.
+
+Verification of the Execution Permit also guarantees only the authenticity of the permit itself; that is, the initial validation nodes ensure that the permit has not been manipulated. However, if the attacker recovers the transaction and obtains the private key, then creates a new transaction with that key, replaces the original transaction with it, and — assuming access to all transaction transmission paths — sends his new transaction, along with the same valid permit, to all nodes in place of the original transactions, permit verification succeeds — because the permit is genuinely valid — while the transaction content does not match the permit.
+
+Concrete Example: Suppose the Execution Permit issued for a transaction contains the following information:
+
+- Transaction type: TRX transfer
+- Amount being transferred: 10
+- Sender address: A
+- Receiver address: B
+- And any other information required by the network’s requirements
+
+The attacker, using the recovered private key, creates a new transaction and, assuming access to all transaction transmission paths to the initial validation nodes, replaces the original transaction with the new transaction and sends it to the nodes along with the same valid permit. If the initial validation nodes only verify the Execution Permit as their first action, the permit is valid and the transaction enters the subsequent stages — while the transaction content does not match the permit.
+
+Although other mechanisms also exist in subsequent stages for detecting a replaced transaction, the network uses mandatory matching to compare the content of the Execution Permit with the received transaction before consuming processing resources, thereby detecting this type of attack. This is because the transaction’s Execution Permit, which was verified in the previous phase, contains the precise transaction information that the Network Protocol considered when issuing the Execution Permit.
+
+If the attacker has manipulated the transaction, the initial validation nodes, through mandatory matching of the received transaction content against the information in the Execution Permit, immediately detect the mismatch; for example:
+
+- The Execution Permit states that 10 TRX must be sent to address B, but the signed transaction sends 100 TRX to address C.
+- The Execution Permit states that a specific smart contract must be invoked with specified parameters, but the transaction shows different parameters.
+- The Execution Permit specifies the asset type as TRX, but the transaction has changed the asset type.
+
+In all these cases, the mismatch between the signed transaction and the Execution Permit is detected, and the transaction is stopped before entering the subsequent validation and execution stages.
+
+Importance of This Matching for Various Transaction Types
+
+- Simple transactions (such as TRX or TRC-20 transfers): Matching the sender address, receiver address, asset amount, and asset type prevents any manipulation of the transaction content.
+- Smart contract invocation transactions: In addition to the above, matching includes the contract address and invocation parameters and prevents any change in the invocation logic or contract destination.
+- Transactions with an internal call chain: Matching ensures that the main contract and any possible internal contracts are the same contracts anticipated in the Execution Permit.
+
+In Case of Detecting a Mismatch
+
+If the initial validation nodes detect a mismatch between the received signed transaction and the verified Execution Permit in this check, they do not independently reject the transaction; rather, in accordance with the principle of “separation of the decision-making layer from the execution layer,” they prepare a precise report containing the type of mismatch and the observed conflicting parameters, send it to the Network Protocol, and wait until receiving the final decision and instruction from the Network Protocol. Decision-making regarding rejection of the transaction, continuation of the process, or any other action rests exclusively with the Network Protocol.
+
+Mandatory matching of the signed transaction with the verified Execution Permit creates a critical defense layer against attacks based on signature recovery and transaction manipulation. This matching ensures that only transactions that exactly match the decisions of the Network Protocol and the information recorded in the Execution Permit enter the subsequent validation and execution stages, and that no manipulated transaction, even with a valid signature, can enter the network.
+
+The initial validation nodes, after mandatory verification of the Execution Permit and before beginning initial validation, match the received transaction with the verified Execution Permit in order to prevent the consumption of the network’s processing resources for validating forged or manipulated transactions.
+
+Supplementary Explanations
+
+The question may arise: given that the attacker has gained access to the account’s private key through signature recovery, why is it necessary for the attacker to replace the new transaction with the previous transaction? Why does the attacker not send a new transaction directly to the network?
+
+The answer to this important question lies in the OTAK-NES security architecture.
+
+In the OTAK-NES security architecture, the account’s long-term keys (Access Keys) are by no means used to sign everyday operational transactions. Authority to sign these transactions is delegated solely to Child Keys, which are generated from keys authorized to access the account assets using a hierarchical deterministic (HD Key Derivation) mechanism based on TRC-102 or models compatible with its principles.
+
+Each Child Key has a distinct public-private key pair that is cryptographically derived from the parent key. In this architecture, child key derivation must be performed using Hardened Derivation so that recovery of the parent private key through public information and the child private key is not possible.
+
+In addition, each Child Key is valid for only one transaction. After successfully accepting the transaction, the network records the consumption of that key in the State and prevents its reuse.
+
+Therefore, even if the attacker can obtain the account’s long-term private key through analysis or recovery of old signatures, this key alone will not be sufficient to sign new operational transactions; because the network does not accept direct signing with long-term keys for this type of transaction and considers valid only transactions that are constructed with an authorized Child Key, accompanied by valid proof of its membership in the account Merkle tree and compliance with the non-reuse condition.
+
+In the OTAK-NES security architecture, generating a Child Key is not possible merely by possessing the account’s long-term private key. In addition to the private key, this process depends on two other essential components:
+
+- Seed: The root of hierarchical deterministic key derivation from which the account’s key structure is generated.
+- Chain Code: A 32-byte value derived from the Seed and used as one of the cryptographic inputs in the Child Key derivation process via HMAC-SHA512.
+
+According to the OTAK-NES architecture, the Chain Code is not stored, published, or transmitted in transactions, blocks, or the network State, and remains solely with the account owner and their wallet.
+
+Therefore, if an attacker succeeds in recovering the account’s long-term private key by analyzing historical signatures, this achievement alone does not enable the attacker to recover the Seed or Chain Code; because the standard derivation process from Seed to private key is one-way, and reversing it to extract the Seed from the private key is not possible.
+
+As a result, an attacker who possesses only the account’s long-term private key will lack the information necessary to reconstruct the Extended Private Key and generate a valid Child Key in accordance with OTAK-NES requirements. In contrast, the real account owner, by possessing the Seed, can reconstruct the derivation structure in their wallet and generate new Child Keys.
+
+The combination of the OTAK-NES security architecture with the AVP-DS capability enables the network, in addition to benefiting from intelligent and dynamic performance management, to enjoy a multi-layered defense mechanism and readiness against known and unknown attacks as well as future security threats.
+
+### Phase 15: Initial Validation Nodes — Upon Successful Verification and Completion of Initial Validation, They Send the Transaction Along with the Execution Permit and the Per-Permit Encryption Key to the Execution Domain and Execution Engine Designated in the Execution Permit
 
 The initial validation nodes designated in the Execution Permit, after receiving the signed transaction along with the Execution Permit and the per-permit encryption key from the wallet, first use the received encryption key to decrypt the encrypted copy of the Execution Permit stored in the Provisional State. They then mandatorily and line-by-line verify the received Execution Permit accompanying the transaction against the decrypted copy in the Provisional State.
 
@@ -1227,7 +1311,7 @@ After successful verification and completion of initial validation, the initial 
 
 The initial validation nodes and other network members are not permitted to make independent decisions at any stage of validation and routing; each relevant component, after the successful completion of the validation of its stage, is required to route the transaction to the next component and path without any independent decision and strictly in accordance with the instructions recorded in the Execution Permit.
 
-### Phase 15: Execution Engine — Upon Receiving the Transaction Along with the Execution Permit and the Per-Permit Encryption Key, It Executes and Confirms the Transaction
+### Phase 16: Execution Engine — Upon Receiving the Transaction Along with the Execution Permit and the Per-Permit Encryption Key, It Executes and Confirms the Transaction
 
 The initial validation nodes, after successful verification of the Execution Permit and completion of initial validation, in accordance with the roadmap designated in the Execution Permit, send the transaction, along with the respective Execution Permit and the per-permit encryption key, to the execution domain and execution engine designated in the Execution Permit.
 
@@ -1242,7 +1326,7 @@ After re-verification and reviewing the completed stages, the execution engine s
 
 After receiving the Network Protocol's instruction regarding the identified conflict or exception, the execution engine avoids any independent decision-making and continues the execution stage in accordance with the received instruction. Decision-making regarding the continuation of the process (including re-execution in the execution engine, changing the path, or rejecting the transaction, and other cases) rests exclusively with the Network Protocol, and all relevant components — including the execution engine — are required to strictly execute the instruction and decision of the Network Protocol.
 
-### Phase 16: Network Protocol — Mandatory Monitoring and Comparison of Expected Behavior and Outcome
+### Phase 17: Network Protocol — Mandatory Monitoring and Comparison of Expected Behavior and Outcome
 
 After the transaction is executed and confirmed in the execution engine, and before the transaction enters the block, the Network Protocol enters the phase of monitoring the expected behavior and outcome, and compares the result obtained from the execution engine with the "expected behavior and outcome value" recorded in the Execution Permit.
 
@@ -1320,7 +1404,7 @@ The Network Protocol in this approach proceeds as follows:
 
 After receiving the simulation result, the Network Protocol compares it with the actual execution result, identifies the responsible step and component in case of deviation, and makes the final decision. Therefore, the Network Protocol is the decision-maker and comparator; however, the computation is performed by network components.
 
-### Phase 17: Network — Transaction Entering the Block and the Start of the Consensus Process
+### Phase 18: Network — Transaction Entering the Block and the Start of the Consensus Process
 
 After the Network Protocol confirms that the execution result conforms to the expected behavior and outcome, the transaction enters the consensus process upon entering the block.
 
@@ -1334,7 +1418,7 @@ The role of AVP-DS in this phase is solely to prepare an optimized output for co
 - Reducing waste: Transactions with mismatches have been filtered out before entering the block and do not occupy block space — as a result, block capacity is fully dedicated to healthy transactions.
 - Batch preparation: Since transaction dependencies and paths have already been determined in the Execution Permit, the block producer can arrange transactions more orderly in the block without the need for re-execution or repeated conflict checking.
 
-### Phase 18: Network — Recording the Transaction and Execution Permit in the Ledger and Cleaning Up Temporary Data
+### Phase 19: Network — Recording the Transaction and Execution Permit in the Ledger and Cleaning Up Temporary Data
 
 In this phase, after the transaction reaches finality in the consensus process, the final result of the transaction, along with the "Execution Permit" (or its associated verifiable cryptographic commitment), is recorded in the network ledger. After final recording, the temporary data accompanying the transaction, as well as the temporary data related to the transaction that was stored in the network, are removed.
 
@@ -1435,7 +1519,13 @@ The information recorded in the ledger enables independent auditing, reconstruct
                                    │
                                    ▼
 ┌───────────────────────────────────────────────────────────┐
-│ 14: Initial Validation Nodes: Upon Successful Verification and       │
+│ 14: Initial Validation Nodes — Mandatory Matching                    │
+│  of the Signed Transaction with the Verified Execution Permit        │
+└─────────────────────────────┬─────────────────────────────┘
+                                   │
+                                   ▼
+┌───────────────────────────────────────────────────────────┐
+│ 15: Initial Validation Nodes: Upon Successful Verification and       │
 │ Completion of Initial Validation, They Send the Transaction Along    │
 │ with the Execution Permit and the Per-Permit Encryption Key          │
 │ to the Execution Domain and Execution Engine Designated              │
@@ -1444,26 +1534,26 @@ The information recorded in the ledger enables independent auditing, reconstruct
                                    │
                                    ▼
 ┌───────────────────────────────────────────────────────────┐
-│ 15: Execution Engine: Upon receiving the transaction                 │
+│ 16: Execution Engine: Upon receiving the transaction                 │
 │ along with the Execution Permit and the per-permit encryption key,   │
 │ It Executes and Confirms the Transaction                             │
 └─────────────────────────────┬─────────────────────────────┘
                                    │
                                    ▼
 ┌───────────────────────────────────────────────────────────┐
-│ 16: Network Protocol — Mandatory Monitoring and Comparison of        │
+│ 17: Network Protocol — Mandatory Monitoring and Comparison of        │
 │                        Expected Behavior and Outcome                 │
 └─────────────────────────────┬─────────────────────────────┘
                                    │
                                    ▼
 ┌───────────────────────────────────────────────────────────┐
-│ 17: Network — Transaction Entry into the Block                       │
+│ 18: Network — Transaction Entry into the Block                       │
 │               and Start of the Consensus Process                     │
 └─────────────────────────────┬─────────────────────────────┘
                                    │
                                    ▼
 ┌───────────────────────────────────────────────────────────┐
-│ 18: Network — Recording the Transaction and                          │
+│ 19: Network — Recording the Transaction and                          │
 │  Execution Permit in the Ledger and Cleaning Up Temporary Data       │
 └───────────────────────────────────────────────────────────┘
 
