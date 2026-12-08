@@ -1408,6 +1408,22 @@ The Network Protocol in this approach proceeds as follows:
 
 After receiving the simulation result, the Network Protocol compares it with the actual execution result, identifies the responsible step and component in case of deviation, and makes the final decision. Therefore, the Network Protocol is the decision-maker and comparator; however, the computation is performed by network components.
 
+Detection of Forged, Replaced, or Manipulated Transactions Through Monitoring Expected Behavior and Outcome
+
+In addition to the initial validation nodes, which at the very first stage of a transaction's entry into the network and before consuming processing resources identify forged, replaced, or manipulated transactions using the "mandatory verification of the Execution Permit" and "mandatory matching of the received transaction with the respective Execution Permit" mechanisms, the mandatory monitoring and comparison of the expected behavior and outcome with the result obtained from the execution engine by the Network Protocol also provides another defense layer for detecting such transactions.
+
+Under a strict assumption, if an attacker or a malicious node obtains the private key corresponding to a transaction by recovering its signature and analyzing it, and then creates a new transaction with arbitrary content (for example, transferring assets to their own address) and replaces the original transaction with it — and this forged transaction, despite all AVP-DS protective measures (direct sending and no shared memory) and the improbability of access to all nodes (due to geographical distribution, the multiplicity of nodes, and encrypted communication) — passes through the control gates, the actual execution result after the execution engine will not match the "expected behavior and outcome value" recorded in the Execution Permit.
+
+For example, if the Execution Permit expects that "10 TRX will be deducted from account A and added to account B," the execution engine after execution observes that:
+
+- 10 TRX has been deducted from account A.
+- 10 TRX has been added to account C.
+- Account B's balance remains unchanged.
+
+In this assumption (or any other similar assumption), the actual execution result will conflict with the expected behavior and outcome recorded in the Execution Permit, and this mismatch will be detected by the Network Protocol at this very stage.
+
+Therefore, monitoring the expected behavior and outcome as a control gate before the transaction enters the block provides an independent and complementary defense layer against forged, manipulated, or replaced transactions. Combining this mechanism with the mandatory verification of the Execution Permit and the mandatory matching of the received transaction with the verified Execution Permit by the initial validation nodes creates a multi-layered defense mechanism for the network. Such that even if a forged, manipulated, or replaced transaction passes through the initial validation nodes layer, it will be detected in the next layer — namely, the matching of the execution engine's result with the expected behavior and outcome value recorded in the Execution Permit by the Network Protocol.
+
 ### Phase 18: Network — Transaction Entering the Block and the Start of the Consensus Process
 
 After the Network Protocol confirms that the execution result conforms to the expected behavior and outcome, the transaction enters the consensus process upon entering the block.
