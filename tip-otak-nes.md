@@ -2383,6 +2383,62 @@ By separating authorization authority from operational signing authority, OTAK-N
 This principle limits the potential consequences of compromising an operational key, while maintaining architectural compatibility with both current and future digital signature schemes.
 
 In essence, this is not merely a change in how keys are managed—it is a fundamental change in how the threat itself is defined, contained, and reduced in scope on the blockchain.
+
+### Detection of a Transaction Replacement Attack, with Network Support of the AVP-DS and OTAK-NES Capabilities, by Binding the Transaction Submission Request to Child Key n and Sending the Transaction with the Next Child Key n+1
+
+Background: The AVP-DS Capability at a Glance
+
+The AVP-DS capability (Address-Based Validation Paths — Dynamic & Smart) is a complementary Layer 1 capability that manages the transaction lifecycle from the moment of admission until final recording in the ledger. Based on this capability, the Network Protocol issues an Execution Permit for each transaction, containing precise transaction information — including the sender address, receiver address, asset type and amount, and smart contract parameters (if any). The Execution Permit is the official and immutable reference that all network components are required to follow.
+
+The network has three control gates based on the AVP-DS capability for detecting forged or manipulated transactions:
+
+1. Mandatory Verification of the Execution Permit: Upon receiving the transaction along with the respective Execution Permit and the per-permit encryption key specific to that Execution Permit, the initial validation nodes, before any action, mandatorily compare and verify the Execution Permit received from the wallet, line by line, against the other copy of the same permit stored in the Provisional State. If any discrepancy is observed or identified, the transaction is stopped; then each initial validation node independently prepares an accurate analytical report containing the identified discrepancy, conflicting parameters, and the reason for verification failure, sends it to the Network Protocol, and waits until receiving a decision and instruction from the Network Protocol.
+2. Mandatory Matching of Transaction Content with the Execution Permit: After mandatory verification and confirmation of the authenticity and correctness of the Execution Permit received with the transaction, the initial validation nodes compare and match the content of the signed transaction parameter by parameter (sender address, receiver address, amount, asset type, contract parameters, and other information according to the Network Protocol) against the information recorded in the Execution Permit. If the transaction has been manipulated, the mismatch is revealed and the transaction is stopped. Then the node detecting the mismatch prepares an accurate analytical report containing the identified non-matching items and conflicting parameters, sends it to the Network Protocol, and waits until receiving a decision and instruction from the Network Protocol.
+3. Mandatory Monitoring of Expected Behavior and Outcome: After transaction execution in the execution engine and before entry into the block, the Network Protocol compares the actual execution result with the “expected behavior and outcome” recorded in the Execution Permit. If the execution result does not match the value predicted in the respective Execution Permit, the mismatch is identified by the Network Protocol and the transaction is stopped.
+
+Under a strict assumption, if an attacker intercepts the transactions of a child key sent from the wallet to the initial validation nodes designated in the Execution Permit, recovers the private key used for signing with the child key by using signature analysis algorithms, and then uses the obtained key to create new transactions and replace the previous transactions, the network — by binding the submission of the transaction request to one child key and sending the transaction with the next child key — can detect and stop the attacker’s attack. In this new approach:
+
+1. The wallet signs the transaction submission request for receiving the Execution Permit with the child key at index n and sends the signed request only to the Network Protocol. The membership of this key is proven by a Merkle proof against the account’s registered Merkle root.
+2. The Network Protocol, after registering the child key at index n as used, subsequently issues the respective Execution Permit and sends it to the requesting wallet.
+3. The wallet signs the transaction with the next child key at index n+1 and sends it, along with the received Execution Permit, without being placed in a public waiting layer (public mempool) and without being passed around among all initial validation nodes — directly by the wallet to the initial validation nodes designated in the Execution Permit — and not to all initial validation nodes in the network.
+
+Now consider an attacker who has recovered the private key — the private key of child key n+1 — from the transaction signature:
+
+- If, using the same private key, the attacker creates a new transaction and replaces the original transaction, and, based on the AVP-DS capability, sends it to all initial validation nodes designated in the Execution Permit — during mandatory verification of the Execution Permit (comparison of the permit accompanying the transaction with the copy stored in the Provisional State), mandatory matching of the received Execution Permit with the transaction content (parameter by parameter), and in later stages during mandatory monitoring of expected behavior and outcome (comparison of the execution result with the value recorded in the Execution Permit) — the mismatch is detected and the transaction is stopped.
+- If, using the same private key, the attacker sends a new transaction submission request to the network, the Network Protocol first registers the recovered child key as used and then issues a new Execution Permit. In this case, given the approach of sending the request signed with one child key and sending the transaction with the next child key:
+  - The transaction must be sent with the next child key;
+  - Creating the next child key requires the Seed and Chain Code;
+  - The attacker cannot derive the Chain Code and Seed from the private key, because the derivation path from the Seed to the private key is designed as a one-way and non-invertible function;
+  - The Seed and Chain Code are only available to the original account owner and the original account owner’s wallet.
+
+As a result, the attack is stopped at this very stage.
+
+In a more detailed explanation:
+
+If the attacker, considering the AVP-DS defense mechanisms — including:
+
+- the large number and wide geographical distribution of initial validation nodes,
+- the absence of a waiting space and public propagation of transactions (direct sending of the transaction from the wallet to the designated nodes, without being placed in shared memory or a public queue),
+- and the direct sending of the transaction from the wallet to all initial validation nodes designated in the Execution Permit —
+
+can:
+
+- intercept all transactions sent to the initial validation nodes;
+- recover the private key of the sent transaction by using signature analysis;
+- then, using the obtained private key, create a new transaction, replace the previous transaction, and send it to the same initial validation nodes;
+
+the network, by binding:
+
+1. the sending of the transaction request by the wallet using one child key (for example, index n);
+2. the issuance of the respective Execution Permit by the Network Protocol after registering the child key as used and sending the issued Execution Permit to the requesting wallet;
+3. the sending of the transaction by the wallet to the network using the next child key (n+1);
+
+can detect and stop the transaction replacement attack.
+
+- If the attacker recovers a child key, creates a new transaction, and replaces all wallet transactions sent to the initial validation nodes with his own transaction: that transaction does not match the accompanying Execution Permit, and based on the AVP-DS capability — through mandatory verification of the Execution Permit accompanying the transaction and mandatory matching of the received Execution Permit with the transaction accompanying the permit by the initial validation nodes, and in later stages during monitoring of expected behavior and outcome — it is identified and stopped.
+- If the attacker uses the recovered private key to send a new transaction submission request to the network: the network issues a new Execution Permit and sends it to the attacker’s wallet. The attacker then must create the next child key to send the transaction. Creating a child key requires access to the account’s Seed and Chain Code. The attacker cannot create the next child key and send the new transaction, because the derivation from the Seed to the private key is one-way and non-invertible.
+
+As a result, the attack is stopped at this very stage.
 ___
 ___
 # Advantages of OTAK-NES in:
